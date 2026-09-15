@@ -4,6 +4,7 @@
  */
 
 #include <stdbool.h>
+#include <errno.h>
 #include <stdlib.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -284,9 +285,18 @@ int main(int argc, char **argv)
         }
         else if (!strcmp(opcode, ".fill"))
         {
-            if (isNumber(arg0))
+            if (arg0[0] == '+' || arg0[0] == '-' ||
+                (arg0[0] >= '0' && arg0[0] <= '9'))
             {
-                binary = atoi(arg0);
+                char *endptr;
+                errno = 0;
+                long long value = strtoll(arg0, &endptr, 10);
+                if (errno == ERANGE || endptr == arg0 || *endptr != '\0' ||
+                    value < INT32_MIN || value > INT32_MAX)
+                {
+                    exit(1);
+                }
+                binary = (int)value;
             }
             else
             {
